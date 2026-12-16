@@ -1,6 +1,6 @@
 # IFTHAR 🌙
 
-**Aplikasi Ramadan untuk Perencanaan Menu Sahur, Berbuka Puasa, Jadwal makan, dan Berburu Takjil**
+**Aplikasi Ramadan untuk Perencanaan Menu Sahur, Berbuka Puasa, dan Takjil Hunting**
 
 ## 📖 Tentang Aplikasi
 
@@ -19,8 +19,6 @@ IFTHAR dikembangkan sebagai proyek Ujian Akhir Semester (UAS) mata kuliah Pemrog
 - Menyediakan pengalaman aplikasi Ramadan dengan tampilan yang menarik dan interaktif.
 
 ## ✨ Fitur Aplikasi
-
-Fitur yang dikembangkan dalam IFTHAR meliputi:
 
 - **Home:** Halaman utama untuk mengakses berbagai fitur aplikasi.
 - **Menu Sahur:** Kumpulan inspirasi makanan untuk sahur.
@@ -56,6 +54,7 @@ ifthar/
 │   ├── models/
 │   ├── providers/
 │   ├── screens/
+│   ├── services/
 │   ├── utils/
 │   └── widgets/
 ├── test/
@@ -94,6 +93,8 @@ flutter run
 ## 📸 Screenshots
 
 Dokumentasi tampilan aplikasi akan ditambahkan secara bertahap setelah pengambilan screenshot dari aplikasi.
+
+Folder dokumentasi:
 
 ```text
 screenshots/
