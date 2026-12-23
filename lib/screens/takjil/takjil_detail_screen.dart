@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/takjil.dart';
 import '../../providers/achievement_provider.dart';
+import '../../providers/quest_provider.dart';
 import '../../providers/takjil_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_theme.dart';
@@ -10,6 +11,7 @@ import '../../utils/level_helper.dart';
 import '../../widgets/animations.dart';
 import '../../widgets/app_components.dart';
 import '../../widgets/food_image.dart';
+import '../../widgets/quest_sync_helper.dart';
 
 class TakjilDetailScreen extends StatelessWidget {
   final Takjil takjil;
@@ -20,8 +22,10 @@ class TakjilDetailScreen extends StatelessWidget {
   });
 
   Future<void> _confirmTry(BuildContext context) async {
+    final colors = context.appColors;
     final provider = context.read<TakjilProvider>();
     final achievementProvider = context.read<AchievementProvider>();
+    final questProvider = context.read<QuestProvider>();
 
     if (takjil.id == null || provider.isTried(takjil.id!)) {
       return;
@@ -31,31 +35,31 @@ class TakjilDetailScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: AppColors.cream,
+          backgroundColor: colors.background,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
           ),
-          title: const Text(
+          title: Text(
             'Sudah Mencoba?',
             style: TextStyle(
-              color: AppColors.burgundy,
+              color: colors.primary,
               fontWeight: FontWeight.w700,
             ),
           ),
           content: Text(
             'Apakah kamu sudah mencoba ${takjil.name}?\n\n'
             'Kamu akan mendapatkan +${takjil.points} poin XP!',
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: colors.textPrimary,
               height: 1.5,
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text(
+              child: Text(
                 'Belum',
-                style: TextStyle(color: AppColors.textSecondary),
+                style: TextStyle(color: colors.textSecondary),
               ),
             ),
             ElevatedButton(
@@ -69,7 +73,8 @@ class TakjilDetailScreen extends StatelessWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    final previousPoints = provider.totalPoints;
+    final previousPoints =
+        provider.totalPoints + questProvider.totalQuestPoints;
     final previousLevelIndex = LevelHelper.getLevelIndex(previousPoints);
     final previouslyUnlockedCodes = achievementProvider.unlockedAchievements
         .map((a) => a.code)
@@ -83,7 +88,10 @@ class TakjilDetailScreen extends StatelessWidget {
       await achievementProvider.checkAchievements(provider.triedCount);
       if (!context.mounted) return;
 
-      final newPoints = provider.totalPoints;
+      await QuestSyncHelper.syncAndCelebrate(context);
+      if (!context.mounted) return;
+
+      final newPoints = provider.totalPoints + questProvider.totalQuestPoints;
       final newLevelIndex = LevelHelper.getLevelIndex(newPoints);
       final newlyUnlocked = achievementProvider.unlockedAchievements
           .where((a) => !previouslyUnlockedCodes.contains(a.code))
@@ -93,7 +101,7 @@ class TakjilDetailScreen extends StatelessWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            backgroundColor: AppColors.olive,
+            backgroundColor: colors.success,
             content: Text('Mantap! Kamu mendapatkan +${takjil.points} poin XP!'),
           ),
         );
@@ -117,7 +125,7 @@ class TakjilDetailScreen extends StatelessWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            backgroundColor: AppColors.error,
+            backgroundColor: colors.error,
             content: Text(
               provider.error ?? 'Gagal menyimpan progres takjil.',
             ),
@@ -128,23 +136,25 @@ class TakjilDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Consumer<TakjilProvider>(
       builder: (context, provider, child) {
         final isTried = takjil.id != null && provider.isTried(takjil.id!);
 
         return Scaffold(
-          backgroundColor: AppColors.cream,
+          backgroundColor: colors.background,
           body: CustomScrollView(
             slivers: [
               SliverAppBar(
                 expandedHeight: 290,
                 pinned: true,
-                backgroundColor: AppColors.burgundy,
+                backgroundColor: colors.primary,
                 foregroundColor: AppColors.white,
                 leading: Padding(
                   padding: const EdgeInsets.all(8),
                   child: Material(
-                    color: AppColors.burgundyDark.withValues(alpha: 0.45),
+                    color: colors.primaryDark.withValues(alpha: 0.45),
                     shape: const CircleBorder(),
                     child: IconButton(
                       tooltip: 'Kembali',
@@ -176,9 +186,9 @@ class TakjilDetailScreen extends StatelessWidget {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              AppColors.burgundyDark.withValues(alpha: 0.3),
+                              colors.primaryDark.withValues(alpha: 0.3),
                               Colors.transparent,
-                              AppColors.burgundyDark.withValues(alpha: 0.6),
+                              colors.primaryDark.withValues(alpha: 0.6),
                             ],
                           ),
                         ),
@@ -191,9 +201,9 @@ class TakjilDetailScreen extends StatelessWidget {
                 child: Transform.translate(
                   offset: const Offset(0, -18),
                   child: Container(
-                    decoration: const BoxDecoration(
-                      color: AppColors.cream,
-                      borderRadius: BorderRadius.vertical(
+                    decoration: BoxDecoration(
+                      color: colors.background,
+                      borderRadius: const BorderRadius.vertical(
                         top: Radius.circular(28),
                       ),
                     ),
@@ -203,15 +213,18 @@ class TakjilDetailScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            _buildCategoryBadge(),
+                            _buildCategoryBadge(colors),
                             const SizedBox(width: 8),
-                            if (isTried) _buildTriedBadge(),
+                            if (isTried) _buildTriedBadge(colors),
                           ],
                         ),
                         const SizedBox(height: 14),
                         Text(
                           takjil.name,
-                          style: AppTypography.pageTitle.copyWith(fontSize: 27),
+                          style: AppTypography.pageTitle.copyWith(
+                            fontSize: 27,
+                            color: colors.primary,
+                          ),
                         ),
                         const SizedBox(height: 10),
                         Text(
@@ -219,16 +232,16 @@ class TakjilDetailScreen extends StatelessWidget {
                               ? 'Belum ada deskripsi untuk takjil ini.'
                               : takjil.description,
                           style: AppTypography.body.copyWith(
-                            color: AppColors.textSecondary,
+                            color: colors.textSecondary,
                             height: 1.6,
                           ),
                         ),
                         const SizedBox(height: 22),
-                        _buildPointsCard(),
+                        _buildPointsCard(colors),
                         const SizedBox(height: 16),
-                        _buildHuntingStatus(isTried),
+                        _buildHuntingStatus(colors, isTried),
                         const SizedBox(height: 18),
-                        _buildMotivationCard(),
+                        _buildMotivationCard(colors),
                         const SizedBox(height: 26),
                         PrimaryButton(
                           label: isTried
@@ -241,7 +254,7 @@ class TakjilDetailScreen extends StatelessWidget {
                               : Icons.stars_rounded,
                           isLoading: provider.isSaving,
                           backgroundColor:
-                              isTried ? AppColors.olive : AppColors.burgundy,
+                              isTried ? colors.success : colors.primary,
                           onPressed: isTried || provider.isSaving
                               ? null
                               : () => _confirmTry(context),
@@ -258,26 +271,26 @@ class TakjilDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCategoryBadge() {
+  Widget _buildCategoryBadge(AppThemeColors colors) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: AppColors.softPink.withValues(alpha: 0.65),
+        color: colors.softAccent.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.restaurant_menu_rounded,
             size: 15,
-            color: AppColors.burgundy,
+            color: colors.primary,
           ),
           const SizedBox(width: 6),
           Text(
             takjil.category,
-            style: const TextStyle(
-              color: AppColors.burgundy,
+            style: TextStyle(
+              color: colors.primary,
               fontWeight: FontWeight.w700,
               fontSize: 12,
             ),
@@ -287,26 +300,26 @@ class TakjilDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTriedBadge() {
+  Widget _buildTriedBadge(AppThemeColors colors) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
-        color: AppColors.olive.withValues(alpha: 0.16),
+        color: colors.success.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             Icons.check_circle_rounded,
             size: 15,
-            color: AppColors.olive,
+            color: colors.success,
           ),
-          SizedBox(width: 5),
+          const SizedBox(width: 5),
           Text(
             'Terkumpul',
             style: TextStyle(
-              color: AppColors.olive,
+              color: colors.success,
               fontWeight: FontWeight.w700,
               fontSize: 12,
             ),
@@ -316,26 +329,26 @@ class TakjilDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPointsCard() {
+  Widget _buildPointsCard(AppThemeColors colors) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: AppColors.heroGradient,
+        gradient: colors.heroGradient,
         borderRadius: BorderRadius.circular(22),
-        boxShadow: AppColors.cardShadow,
+        boxShadow: colors.cardShadow,
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.gold.withValues(alpha: 0.2),
+              color: colors.accent.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(15),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.stars_rounded,
-              color: AppColors.gold,
+              color: colors.accent,
               size: 30,
             ),
           ),
@@ -347,7 +360,7 @@ class TakjilDetailScreen extends StatelessWidget {
                 Text(
                   'Hadiah Hunting',
                   style: TextStyle(
-                    color: AppColors.cream.withValues(alpha: 0.8),
+                    color: AppColors.white.withValues(alpha: 0.8),
                     fontSize: 12,
                   ),
                 ),
@@ -367,8 +380,8 @@ class TakjilDetailScreen extends StatelessWidget {
             children: [
               Text(
                 '+${takjil.points}',
-                style: const TextStyle(
-                  color: AppColors.gold,
+                style: TextStyle(
+                  color: colors.accent,
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
                 ),
@@ -376,7 +389,7 @@ class TakjilDetailScreen extends StatelessWidget {
               const Text(
                 'POIN',
                 style: TextStyle(
-                  color: AppColors.cream,
+                  color: AppColors.white,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1,
@@ -389,25 +402,25 @@ class TakjilDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHuntingStatus(bool isTried) {
+  Widget _buildHuntingStatus(AppThemeColors colors, bool isTried) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: isTried
-              ? AppColors.olive.withValues(alpha: 0.5)
-              : AppColors.divider,
+              ? colors.success.withValues(alpha: 0.5)
+              : colors.divider,
         ),
-        boxShadow: AppColors.softShadow,
+        boxShadow: colors.softShadow,
       ),
       child: Row(
         children: [
           Icon(
             isTried ? Icons.check_circle_rounded : Icons.explore_rounded,
-            color: isTried ? AppColors.olive : AppColors.gold,
+            color: isTried ? colors.success : colors.accent,
             size: 28,
           ),
           const SizedBox(width: 13),
@@ -417,8 +430,8 @@ class TakjilDetailScreen extends StatelessWidget {
               children: [
                 Text(
                   isTried ? 'Sudah Masuk Koleksimu!' : 'Belum Dicoba',
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: colors.textPrimary,
                     fontWeight: FontWeight.w700,
                     fontSize: 14.5,
                   ),
@@ -428,7 +441,10 @@ class TakjilDetailScreen extends StatelessWidget {
                   isTried
                       ? 'Takjil ini sudah berhasil kamu hunting.'
                       : 'Ayo coba takjil ini dan kumpulkan poinnya.',
-                  style: AppTypography.bodyMuted.copyWith(fontSize: 12.5),
+                  style: AppTypography.bodyMuted.copyWith(
+                    fontSize: 12.5,
+                    color: colors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -438,31 +454,31 @@ class TakjilDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMotivationCard() {
+  Widget _buildMotivationCard(AppThemeColors colors) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: AppColors.gold.withValues(alpha: 0.16),
+        color: colors.accent.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppColors.gold.withValues(alpha: 0.45),
+          color: colors.accent.withValues(alpha: 0.45),
         ),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             Icons.lightbulb_rounded,
-            color: AppColors.burgundy,
+            color: colors.primary,
             size: 24,
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               'Setiap takjil punya cerita dan rasa yang berbeda. Jelajahi sebanyak mungkin dan jadilah Ramadan Food Explorer!',
               style: TextStyle(
-                color: AppColors.textPrimary,
+                color: colors.textPrimary,
                 fontSize: 13,
                 height: 1.55,
               ),

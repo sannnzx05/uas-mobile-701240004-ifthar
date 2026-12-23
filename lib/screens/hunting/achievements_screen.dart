@@ -8,6 +8,7 @@ import '../../utils/app_theme.dart';
 import '../../widgets/achievement_card.dart';
 import '../../widgets/animations.dart';
 import '../../widgets/app_components.dart';
+import '../../widgets/ramadan_visuals.dart';
 
 class AchievementsScreen extends StatefulWidget {
   const AchievementsScreen({super.key});
@@ -21,12 +22,12 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: colors.background,
       appBar: AppBar(
         title: const Text('Pencapaian & Badge'),
-        backgroundColor: AppColors.cream,
-        foregroundColor: AppColors.burgundy,
       ),
       body: Consumer2<AchievementProvider, TakjilProvider>(
         builder: (context, achievementProvider, takjilProvider, child) {
@@ -56,19 +57,21 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           };
 
           return RefreshIndicator(
-            color: AppColors.burgundy,
+            color: colors.primary,
             onRefresh: achievementProvider.loadAchievements,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
               children: [
                 _buildSummaryHero(
+                  colors,
                   unlockedCount: unlocked.length,
                   totalCount: all.length,
                   progress: progress,
                 ),
                 const SizedBox(height: 18),
                 _buildFilterRow(
+                  colors,
                   allCount: all.length,
                   unlockedCount: unlocked.length,
                   lockedCount: locked.length,
@@ -102,75 +105,90 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     );
   }
 
-  Widget _buildSummaryHero({
+  Widget _buildSummaryHero(
+    AppThemeColors colors, {
     required int unlockedCount,
     required int totalCount,
     required double progress,
   }) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: AppColors.heroGradient,
+        gradient: colors.heroGradient,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: AppColors.cardShadow,
+        boxShadow: colors.cardShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  gradient: AppColors.goldAccentGradient,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Icon(
-                  Icons.emoji_events_rounded,
-                  color: AppColors.burgundyDark,
-                  size: 28,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          const Positioned.fill(
+            child: RamadanBannerBackdrop(
+              scene: RamadanScene.achievement,
+              opacity: 0.25,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    const Text(
-                      'Koleksi Badge Ramadan',
-                      style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        gradient: colors.accentGradient,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Icon(
+                        Icons.emoji_events_rounded,
+                        color: colors.primaryDark,
+                        size: 28,
                       ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '$unlockedCount dari $totalCount pencapaian terbuka',
-                      style: AppTypography.bodyMuted.copyWith(
-                        color: AppColors.cream.withValues(alpha: 0.85),
-                        fontSize: 12.5,
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Koleksi Badge Ramadan',
+                            style: TextStyle(
+                              color: AppColors.white,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '$unlockedCount dari $totalCount pencapaian terbuka',
+                            style: AppTypography.bodyMuted.copyWith(
+                              color: AppColors.white.withValues(alpha: 0.85),
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          AnimatedProgressBar(
-            value: progress,
-            height: 10,
-            backgroundColor: Colors.white24,
-            valueColor: AppColors.gold,
+                const SizedBox(height: 16),
+                AnimatedProgressBar(
+                  value: progress,
+                  height: 10,
+                  backgroundColor: Colors.white24,
+                  valueColor: colors.accent,
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildFilterRow({
+  Widget _buildFilterRow(
+    AppThemeColors colors, {
     required int allCount,
     required int unlockedCount,
     required int lockedCount,
@@ -196,12 +214,12 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 labelStyle: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: selected ? AppColors.white : AppColors.burgundy,
+                  color: selected ? colors.onPrimary : colors.primary,
                 ),
-                selectedColor: AppColors.burgundy,
-                backgroundColor: AppColors.white,
+                selectedColor: colors.primary,
+                backgroundColor: colors.surface,
                 side: BorderSide(
-                  color: selected ? AppColors.burgundy : AppColors.divider,
+                  color: selected ? colors.primary : colors.divider,
                 ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),

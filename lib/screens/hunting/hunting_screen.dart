@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/takjil.dart';
 import '../../providers/achievement_provider.dart';
+import '../../providers/quest_provider.dart';
 import '../../providers/takjil_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_theme.dart';
@@ -10,9 +11,11 @@ import '../../utils/level_helper.dart';
 import '../../widgets/achievement_card.dart';
 import '../../widgets/animations.dart';
 import '../../widgets/app_components.dart';
+import '../../widgets/ramadan_visuals.dart';
 import '../../widgets/takjil_card.dart';
 import '../takjil/takjil_detail_screen.dart';
 import 'achievements_screen.dart';
+import 'quest_screen.dart';
 
 class HuntingScreen extends StatefulWidget {
   const HuntingScreen({super.key});
@@ -35,11 +38,19 @@ class _HuntingScreenState extends State<HuntingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: colors.background,
       body: SafeArea(
-        child: Consumer2<TakjilProvider, AchievementProvider>(
-          builder: (context, takjilProvider, achievementProvider, child) {
+        child: Consumer3<TakjilProvider, AchievementProvider, QuestProvider>(
+          builder: (
+            context,
+            takjilProvider,
+            achievementProvider,
+            questProvider,
+            child,
+          ) {
             if (takjilProvider.isLoading || achievementProvider.isLoading) {
               return const AppLoadingState(
                 message: 'Menyiapkan petualangan takjil...',
@@ -55,6 +66,7 @@ class _HuntingScreenState extends State<HuntingScreen> {
                   await Future.wait([
                     takjilProvider.loadTakjils(),
                     achievementProvider.loadAchievements(),
+                    questProvider.syncQuestProgress(),
                   ]);
                 },
               );
@@ -74,7 +86,8 @@ class _HuntingScreenState extends State<HuntingScreen> {
               );
             }
 
-            final points = takjilProvider.totalPoints;
+            final points =
+                takjilProvider.totalPoints + questProvider.totalQuestPoints;
             final nextTarget = LevelHelper.getNextTarget(points);
             final progress = LevelHelper.getProgress(points);
             final level = LevelHelper.getLevel(points);
@@ -85,8 +98,9 @@ class _HuntingScreenState extends State<HuntingScreen> {
               ...takjilProvider.takjils.map((t) => t.category).toSet(),
             ];
 
-            final activeCategory =
-                categories.contains(_selectedCategory) ? _selectedCategory : 'Semua';
+            final activeCategory = categories.contains(_selectedCategory)
+                ? _selectedCategory
+                : 'Semua';
 
             final filteredTakjils = activeCategory == 'Semua'
                 ? takjilProvider.takjils
@@ -95,11 +109,12 @@ class _HuntingScreenState extends State<HuntingScreen> {
                     .toList();
 
             return RefreshIndicator(
-              color: AppColors.burgundy,
+              color: colors.primary,
               onRefresh: () async {
                 await Future.wait([
                   takjilProvider.loadTakjils(),
                   achievementProvider.loadAchievements(),
+                  questProvider.syncQuestProgress(),
                 ]);
               },
               child: ListView(
@@ -111,6 +126,7 @@ class _HuntingScreenState extends State<HuntingScreen> {
                   StaggeredReveal(
                     index: 0,
                     child: _buildProgressCard(
+                      context,
                       points: points,
                       triedCount: takjilProvider.triedCount,
                       totalTakjil: takjilProvider.takjils.length,
@@ -120,8 +136,13 @@ class _HuntingScreenState extends State<HuntingScreen> {
                       nextTarget: nextTarget,
                     ),
                   ),
+                  const SizedBox(height: 14),
+                  StaggeredReveal(
+                    index: 1,
+                    child: _buildQuestShortcutCard(context, questProvider),
+                  ),
                   const SizedBox(height: 24),
-                  SectionHeading(
+                  const SectionHeading(
                     title: 'Daftar Takjil',
                     subtitle: 'Tandai takjil yang sudah dicoba untuk kumpulkan XP',
                   ),
@@ -144,15 +165,14 @@ class _HuntingScreenState extends State<HuntingScreen> {
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
                                 color: selected
-                                    ? AppColors.white
-                                    : AppColors.burgundy,
+                                    ? colors.onPrimary
+                                    : colors.primary,
                               ),
-                              selectedColor: AppColors.burgundy,
-                              backgroundColor: AppColors.white,
+                              selectedColor: colors.primary,
+                              backgroundColor: colors.surface,
                               side: BorderSide(
-                                color: selected
-                                    ? AppColors.burgundy
-                                    : AppColors.divider,
+                                color:
+                                    selected ? colors.primary : colors.divider,
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20),
@@ -186,7 +206,7 @@ class _HuntingScreenState extends State<HuntingScreen> {
                     takjilProvider.triedCount,
                   ),
                   const SizedBox(height: 14),
-                  _buildMotivationCard(),
+                  _buildMotivationCard(context),
                 ],
               ),
             );
@@ -200,23 +220,26 @@ class _HuntingScreenState extends State<HuntingScreen> {
     BuildContext context,
     AchievementProvider achievementProvider,
   ) {
+    final colors = context.appColors;
     final unlocked = achievementProvider.unlockedAchievements.length;
     final total = achievementProvider.achievements.length;
 
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Takjil Hunting',
-                style: AppTypography.pageTitle,
+                style: AppTypography.pageTitle.copyWith(color: colors.primary),
               ),
-              SizedBox(height: 4),
+              const SizedBox(height: 4),
               Text(
                 'Berburu takjil favorit dan naikkan level Ramadan-mu.',
-                style: AppTypography.bodyMuted,
+                style: AppTypography.bodyMuted.copyWith(
+                  color: colors.textSecondary,
+                ),
               ),
             ],
           ),
@@ -224,7 +247,7 @@ class _HuntingScreenState extends State<HuntingScreen> {
         const SizedBox(width: 10),
         PressScale(
           child: Material(
-            color: AppColors.white,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(16),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
@@ -243,23 +266,23 @@ class _HuntingScreenState extends State<HuntingScreen> {
                 ),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.divider),
+                  border: Border.all(color: colors.divider),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.emoji_events_rounded,
-                      color: AppColors.gold,
+                      color: colors.accent,
                       size: 20,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       '$unlocked/$total',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.burgundy,
+                        color: colors.primary,
                       ),
                     ),
                   ],
@@ -272,7 +295,8 @@ class _HuntingScreenState extends State<HuntingScreen> {
     );
   }
 
-  Widget _buildProgressCard({
+  Widget _buildProgressCard(
+    BuildContext context, {
     required int points,
     required int triedCount,
     required int totalTakjil,
@@ -281,110 +305,209 @@ class _HuntingScreenState extends State<HuntingScreen> {
     required double progress,
     required int nextTarget,
   }) {
+    final colors = context.appColors;
+
     return Container(
-      padding: const EdgeInsets.all(20),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: AppColors.heroGradient,
+        gradient: colors.heroGradient,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: AppColors.cardShadow,
+        boxShadow: colors.cardShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.gold.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: AppColors.gold.withValues(alpha: 0.45),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+          const Positioned.fill(
+            child: RamadanBannerBackdrop(
+              scene: RamadanScene.hunting,
+              opacity: 0.22,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    const Icon(
-                      Icons.workspace_premium_rounded,
-                      color: AppColors.gold,
-                      size: 16,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.accent.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: colors.accent.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.workspace_premium_rounded,
+                            color: colors.accent,
+                            size: 16,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            'Level $levelIndex • $level',
+                            style: TextStyle(
+                              color: colors.accent,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(width: 5),
-                    Text(
-                      'Level $levelIndex • $level',
-                      style: const TextStyle(
-                        color: AppColors.gold,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.white.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '$triedCount / $totalTakjil dicoba',
+                        style: const TextStyle(
+                          color: AppColors.white,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: AppColors.white.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20),
+                const SizedBox(height: 18),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    AnimatedCounter(
+                      value: points,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontSize: 38,
+                        fontWeight: FontWeight.w800,
+                        height: 1,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4, left: 6),
+                      child: Text(
+                        'POIN XP',
+                        style: TextStyle(
+                          color: colors.accent,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12.5,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                child: Text(
-                  '$triedCount / $totalTakjil dicoba',
-                  style: const TextStyle(
-                    color: AppColors.white,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                  ),
+                const SizedBox(height: 16),
+                AnimatedProgressBar(
+                  value: progress,
+                  height: 10,
+                  backgroundColor: Colors.white24,
+                  valueColor: colors.accent,
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              AnimatedCounter(
-                value: points,
-                style: const TextStyle(
-                  color: AppColors.white,
-                  fontSize: 38,
-                  fontWeight: FontWeight.w800,
-                  height: 1,
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.only(bottom: 4, left: 6),
-                child: Text(
-                  'POIN XP',
+                const SizedBox(height: 9),
+                Text(
+                  points >= 500
+                      ? 'Level tertinggi berhasil dicapai! Keren!'
+                      : '$points / $nextTarget poin menuju level berikutnya',
                   style: TextStyle(
-                    color: AppColors.gold,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12.5,
-                    letterSpacing: 0.8,
+                    color: AppColors.white.withValues(alpha: 0.85),
+                    fontSize: 12,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          AnimatedProgressBar(
-            value: progress,
-            height: 10,
-            backgroundColor: Colors.white24,
-            valueColor: AppColors.gold,
-          ),
-          const SizedBox(height: 9),
-          Text(
-            points >= 500
-                ? 'Level tertinggi berhasil dicapai! Keren!'
-                : '$points / $nextTarget poin menuju level berikutnya',
-            style: TextStyle(
-              color: AppColors.cream.withValues(alpha: 0.85),
-              fontSize: 12,
+              ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildQuestShortcutCard(
+    BuildContext context,
+    QuestProvider questProvider,
+  ) {
+    final colors = context.appColors;
+    final completed = questProvider.completedQuests.length;
+    final total = questProvider.quests.length;
+
+    return PressScale(
+      child: Material(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const QuestScreen()),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: colors.divider),
+              boxShadow: colors.softShadow,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: colors.accent.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    Icons.bolt_rounded,
+                    color: colors.primary,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Daily, Weekly & Ramadan Quest',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          color: colors.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '$completed dari $total quest selesai • +${questProvider.totalQuestPoints} XP diraih',
+                        style: AppTypography.caption.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 15,
+                  color: colors.primary,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -431,29 +554,30 @@ class _HuntingScreenState extends State<HuntingScreen> {
     );
   }
 
-  Widget _buildMotivationCard() {
+  Widget _buildMotivationCard(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: AppColors.softPink.withValues(alpha: 0.4),
+        color: colors.softAccent.withValues(alpha: 0.38),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppColors.softPink.withValues(alpha: 0.8),
+          color: colors.softAccent.withValues(alpha: 0.75),
         ),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(
             Icons.auto_awesome_rounded,
-            color: AppColors.burgundy,
+            color: colors.primary,
             size: 24,
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               'Setiap takjil punya cerita. Terus jelajahi rasa dan kumpulkan semua badge spesial Ramadan!',
               style: TextStyle(
-                color: AppColors.burgundy,
+                color: colors.primary,
                 fontSize: 12.5,
                 height: 1.5,
                 fontWeight: FontWeight.w500,

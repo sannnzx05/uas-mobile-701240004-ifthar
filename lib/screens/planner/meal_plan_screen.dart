@@ -69,24 +69,25 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
 
   Future<void> _deletePlan(MealPlan plan) async {
     if (plan.id == null) return;
+    final colors = context.appColors;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.cream,
+        backgroundColor: colors.background,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
         ),
-        title: const Text(
+        title: Text(
           'Hapus Jadwal?',
           style: TextStyle(
-            color: AppColors.burgundy,
+            color: colors.primary,
             fontWeight: FontWeight.w700,
           ),
         ),
-        content: const Text(
+        content: Text(
           'Apakah kamu yakin ingin menghapus jadwal makan ini?',
-          style: TextStyle(color: AppColors.textPrimary),
+          style: TextStyle(color: colors.textPrimary),
         ),
         actions: [
           TextButton(
@@ -95,7 +96,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
+              backgroundColor: colors.error,
               foregroundColor: AppColors.white,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -116,7 +117,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          backgroundColor: success ? AppColors.olive : AppColors.error,
+          backgroundColor: success ? colors.success : colors.error,
           content: Text(
             success ? 'Jadwal berhasil dihapus.' : 'Gagal menghapus jadwal.',
           ),
@@ -126,20 +127,19 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: colors.background,
       appBar: AppBar(
         title: const Text('Meal Planner'),
-        backgroundColor: AppColors.cream,
-        foregroundColor: AppColors.burgundy,
       ),
       floatingActionButton: PressScale(
         child: FloatingActionButton.extended(
           onPressed: () => _openForm(),
-          backgroundColor: AppColors.burgundy,
-          foregroundColor: AppColors.gold,
+          backgroundColor: colors.primary,
+          foregroundColor: colors.accent,
           tooltip: 'Tambah Jadwal',
           icon: const Icon(Icons.add_rounded),
           label: const Text(
@@ -176,7 +176,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 96),
             children: [
-              _buildCalendar(mealProvider, reduceMotion),
+              _buildCalendar(mealProvider, colors, reduceMotion),
               const SizedBox(height: 20),
               AnimatedSwitcher(
                 duration: reduceMotion
@@ -224,14 +224,18 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
   }
 
   /// Animation #9: Smooth animated calendar day selection.
-  Widget _buildCalendar(MealPlanProvider provider, bool reduceMotion) {
+  Widget _buildCalendar(
+    MealPlanProvider provider,
+    AppThemeColors colors,
+    bool reduceMotion,
+  ) {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AppColors.divider),
-        boxShadow: AppColors.softShadow,
+        border: Border.all(color: colors.divider),
+        boxShadow: colors.softShadow,
       ),
       child: TableCalendar<MealPlan>(
         locale: 'id_ID',
@@ -253,26 +257,26 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
           _focusedDay = focusedDay;
         },
         eventLoader: (day) => provider.getPlansByDate(_formatDate(day)),
-        calendarStyle: const CalendarStyle(
+        calendarStyle: CalendarStyle(
           outsideDaysVisible: false,
-          weekendTextStyle: TextStyle(color: AppColors.burgundy),
-          defaultTextStyle: TextStyle(color: AppColors.textPrimary),
+          weekendTextStyle: TextStyle(color: colors.primary),
+          defaultTextStyle: TextStyle(color: colors.textPrimary),
         ),
-        headerStyle: const HeaderStyle(
+        headerStyle: HeaderStyle(
           formatButtonVisible: false,
           titleCentered: true,
           titleTextStyle: TextStyle(
-            color: AppColors.burgundy,
+            color: colors.primary,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
           leftChevronIcon: Icon(
             Icons.chevron_left_rounded,
-            color: AppColors.burgundy,
+            color: colors.primary,
           ),
           rightChevronIcon: Icon(
             Icons.chevron_right_rounded,
-            color: AppColors.burgundy,
+            color: colors.primary,
           ),
         ),
         calendarBuilders: CalendarBuilders<MealPlan>(
@@ -315,8 +319,8 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                       width: 6,
                       height: 6,
                       margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                      decoration: const BoxDecoration(
-                        color: AppColors.olive,
+                      decoration: BoxDecoration(
+                        color: colors.success,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -325,8 +329,8 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                       width: 6,
                       height: 6,
                       margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                      decoration: const BoxDecoration(
-                        color: AppColors.gold,
+                      decoration: BoxDecoration(
+                        color: colors.accent,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -340,6 +344,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
   }
 
   Widget _buildPlanCard(MealPlan plan, List<Food> foods) {
+    final colors = context.appColors;
     final matchingFoods = foods.where((food) => food.id == plan.foodId).toList();
     final Food? linkedFood =
         matchingFoods.isNotEmpty ? matchingFoods.first : null;
@@ -350,10 +355,10 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: colors.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.divider),
-          boxShadow: AppColors.softShadow,
+          border: Border.all(color: colors.divider),
+          boxShadow: colors.softShadow,
         ),
         child: Material(
           color: Colors.transparent,
@@ -394,15 +399,15 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                       height: 64,
                       decoration: BoxDecoration(
                         color: isSahur
-                            ? AppColors.burgundy.withValues(alpha: 0.08)
-                            : AppColors.gold.withValues(alpha: 0.22),
+                            ? colors.primary.withValues(alpha: 0.08)
+                            : colors.accent.withValues(alpha: 0.22),
                         borderRadius: BorderRadius.circular(15),
                       ),
                       child: Icon(
                         isSahur
                             ? Icons.wb_twilight_rounded
                             : Icons.wb_sunny_rounded,
-                        color: AppColors.burgundy,
+                        color: colors.primary,
                         size: 28,
                       ),
                     ),
@@ -418,8 +423,8 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: isSahur
-                                ? AppColors.burgundy.withValues(alpha: 0.08)
-                                : AppColors.gold.withValues(alpha: 0.22),
+                                ? colors.primary.withValues(alpha: 0.08)
+                                : colors.accent.withValues(alpha: 0.22),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
@@ -430,15 +435,15 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                                     ? Icons.wb_twilight_rounded
                                     : Icons.wb_sunny_rounded,
                                 size: 12,
-                                color: AppColors.burgundy,
+                                color: colors.primary,
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 isSahur ? 'Sahur' : 'Iftar',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.burgundy,
+                                  color: colors.primary,
                                 ),
                               ),
                             ],
@@ -450,7 +455,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.cardTitle.copyWith(
-                            color: AppColors.burgundy,
+                            color: colors.primary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -462,6 +467,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.bodyMuted.copyWith(
                               fontSize: 12,
+                              color: colors.textSecondary,
                             ),
                           ),
                         ],
@@ -469,9 +475,9 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                     ),
                   ),
                   PopupMenuButton<String>(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.more_vert_rounded,
-                      color: AppColors.textSecondary,
+                      color: colors.textSecondary,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -483,8 +489,8 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                         _deletePlan(plan);
                       }
                     },
-                    itemBuilder: (context) => const [
-                      PopupMenuItem(
+                    itemBuilder: (context) => [
+                      const PopupMenuItem(
                         value: 'edit',
                         child: Row(
                           children: [
@@ -501,12 +507,12 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                             Icon(
                               Icons.delete_outline_rounded,
                               size: 18,
-                              color: AppColors.error,
+                              color: colors.error,
                             ),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Text(
                               'Hapus',
-                              style: TextStyle(color: AppColors.error),
+                              style: TextStyle(color: colors.error),
                             ),
                           ],
                         ),
@@ -538,17 +544,18 @@ class _AnimatedCalendarCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final bgColor = isSelected
-        ? AppColors.burgundy
+        ? colors.primary
         : isToday
-            ? AppColors.gold.withValues(alpha: 0.25)
+            ? colors.accent.withValues(alpha: 0.25)
             : Colors.transparent;
 
     final textColor = isSelected
-        ? AppColors.white
+        ? colors.onPrimary
         : isToday
-            ? AppColors.burgundy
-            : AppColors.textPrimary;
+            ? colors.primary
+            : colors.textPrimary;
 
     return Center(
       child: AnimatedScale(
@@ -567,7 +574,7 @@ class _AnimatedCalendarCell extends StatelessWidget {
             color: bgColor,
             shape: BoxShape.circle,
             border: isToday && !isSelected
-                ? Border.all(color: AppColors.gold, width: 1.5)
+                ? Border.all(color: colors.accent, width: 1.5)
                 : null,
           ),
           child: Text(

@@ -7,6 +7,7 @@ import '../../utils/app_theme.dart';
 import '../../widgets/animations.dart';
 import '../../widgets/app_components.dart';
 import '../../widgets/food_card.dart';
+import '../../widgets/ramadan_visuals.dart';
 import '../food_detail_screen.dart';
 
 class FavoritesScreen extends StatelessWidget {
@@ -14,11 +15,11 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: colors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.cream,
-        foregroundColor: AppColors.burgundy,
         title: const Text('Menu Favorit'),
       ),
       body: Consumer<FavoriteProvider>(
@@ -53,53 +54,67 @@ class FavoritesScreen extends StatelessWidget {
           final foods = favoriteProvider.favoriteFoods;
 
           return RefreshIndicator(
-            color: AppColors.burgundy,
+            color: colors.primary,
             onRefresh: favoriteProvider.loadFavorites,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               children: [
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    gradient: AppColors.heroGradient,
+                    gradient: colors.heroGradient,
                     borderRadius: BorderRadius.circular(22),
-                    boxShadow: AppColors.cardShadow,
+                    boxShadow: colors.cardShadow,
                   ),
-                  child: Row(
+                  child: Stack(
                     children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: AppColors.gold.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(
-                          Icons.favorite_rounded,
-                          color: AppColors.gold,
-                          size: 26,
+                      const Positioned.fill(
+                        child: RamadanBannerBackdrop(
+                          scene: RamadanScene.home,
+                          opacity: 0.2,
                         ),
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: Row(
                           children: [
-                            const Text(
-                              'Koleksi Menu Favoritmu',
-                              style: TextStyle(
-                                color: AppColors.white,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: colors.accent.withValues(alpha: 0.22),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Icon(
+                                Icons.favorite_rounded,
+                                color: colors.accent,
+                                size: 26,
                               ),
                             ),
-                            const SizedBox(height: 3),
-                            Text(
-                              '${foods.length} resep tersimpan untuk Ramadan',
-                              style: AppTypography.bodyMuted.copyWith(
-                                color: AppColors.cream.withValues(alpha: 0.85),
-                                fontSize: 12.5,
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Koleksi Menu Favoritmu',
+                                    style: TextStyle(
+                                      color: AppColors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    '${foods.length} resep tersimpan untuk Ramadan',
+                                    style: AppTypography.bodyMuted.copyWith(
+                                      color: AppColors.white
+                                          .withValues(alpha: 0.85),
+                                      fontSize: 12.5,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],

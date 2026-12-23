@@ -9,6 +9,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_theme.dart';
 import '../../widgets/animations.dart';
 import '../../widgets/app_components.dart';
+import '../../widgets/quest_sync_helper.dart';
 
 class MealPlanFormScreen extends StatefulWidget {
   final DateTime selectedDate;
@@ -99,12 +100,14 @@ class _MealPlanFormScreenState extends State<MealPlanFormScreen> {
     if (!mounted) return;
     setState(() => _isSaving = false);
 
+    final colors = context.appColors;
+
     if (success) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            backgroundColor: AppColors.olive,
+            backgroundColor: colors.success,
             content: Text(
               _isEditing
                   ? 'Jadwal berhasil diperbarui!'
@@ -112,13 +115,17 @@ class _MealPlanFormScreenState extends State<MealPlanFormScreen> {
             ),
           ),
         );
+      if (!_isEditing) {
+        await QuestSyncHelper.syncAndCelebrate(context, showDialog: false);
+      }
+      if (!mounted) return;
       Navigator.pop(context, true);
     } else {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            backgroundColor: AppColors.error,
+            backgroundColor: colors.error,
             content: Text(provider.error ?? 'Gagal menyimpan jadwal.'),
           ),
         );
@@ -127,6 +134,7 @@ class _MealPlanFormScreenState extends State<MealPlanFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final foodProvider = context.watch<FoodProvider>();
     final foods = foodProvider.foods;
 
@@ -137,11 +145,9 @@ class _MealPlanFormScreenState extends State<MealPlanFormScreen> {
         filteredFoods.any((food) => food.id == _selectedFoodId);
 
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: colors.background,
       appBar: AppBar(
         title: Text(_isEditing ? 'Edit Jadwal' : 'Tambah Jadwal'),
-        backgroundColor: AppColors.cream,
-        foregroundColor: AppColors.burgundy,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -151,36 +157,38 @@ class _MealPlanFormScreenState extends State<MealPlanFormScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Atur Menu Ramadanmu',
-                  style: AppTypography.pageTitle,
+                  style: AppTypography.pageTitle.copyWith(color: colors.primary),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Pilih waktu makan dan hidangan yang ingin disiapkan.',
-                  style: AppTypography.bodyMuted,
+                  style: AppTypography.bodyMuted.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: 24),
-                _buildLabel('Tanggal'),
+                _buildLabel(colors, 'Tanggal'),
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: colors.surface,
                     borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: AppColors.divider),
+                    border: Border.all(color: colors.divider),
                   ),
                   child: Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.gold.withValues(alpha: 0.2),
+                          color: colors.accent.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.calendar_month_rounded,
-                          color: AppColors.burgundy,
+                          color: colors.primary,
                           size: 20,
                         ),
                       ),
@@ -188,9 +196,9 @@ class _MealPlanFormScreenState extends State<MealPlanFormScreen> {
                       Expanded(
                         child: Text(
                           _formatDisplayDate(widget.selectedDate),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
+                            color: colors.textPrimary,
                           ),
                         ),
                       ),
@@ -198,7 +206,7 @@ class _MealPlanFormScreenState extends State<MealPlanFormScreen> {
                   ),
                 ),
                 const SizedBox(height: 22),
-                _buildLabel('Jenis Makan'),
+                _buildLabel(colors, 'Jenis Makan'),
                 Row(
                   children: [
                     Expanded(
@@ -237,15 +245,15 @@ class _MealPlanFormScreenState extends State<MealPlanFormScreen> {
                   ],
                 ),
                 const SizedBox(height: 22),
-                _buildLabel('Pilih Menu'),
+                _buildLabel(colors, 'Pilih Menu'),
                 DropdownButtonFormField<int>(
                   initialValue: selectedFoodExists ? _selectedFoodId : null,
                   isExpanded: true,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'Pilih menu makanan',
                     prefixIcon: Icon(
                       Icons.restaurant_menu_rounded,
-                      color: AppColors.burgundy,
+                      color: colors.primary,
                     ),
                   ),
                   items: filteredFoods.map((food) {
@@ -274,33 +282,35 @@ class _MealPlanFormScreenState extends State<MealPlanFormScreen> {
                     padding: const EdgeInsets.only(top: 8),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.info_outline_rounded,
                           size: 16,
-                          color: AppColors.textSecondary,
+                          color: colors.textSecondary,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             'Belum ada menu untuk jenis makan ini.',
-                            style: AppTypography.caption,
+                            style: AppTypography.caption.copyWith(
+                              color: colors.textSecondary,
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
                 const SizedBox(height: 22),
-                _buildLabel('Catatan (Opsional)'),
+                _buildLabel(colors, 'Catatan (Opsional)'),
                 TextFormField(
                   controller: _notesController,
                   maxLines: 4,
                   maxLength: 200,
                   enabled: !_isSaving,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'Contoh: Siapkan bahan sejak malam...',
                     prefixIcon: Icon(
                       Icons.edit_note_rounded,
-                      color: AppColors.burgundy,
+                      color: colors.primary,
                     ),
                   ),
                 ),
@@ -319,15 +329,15 @@ class _MealPlanFormScreenState extends State<MealPlanFormScreen> {
     );
   }
 
-  Widget _buildLabel(String text) {
+  Widget _buildLabel(AppThemeColors colors, String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w700,
-          color: AppColors.textPrimary,
+          color: colors.textPrimary,
         ),
       ),
     );
@@ -349,6 +359,7 @@ class _MealTypeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return PressScale(
       child: Material(
@@ -362,13 +373,13 @@ class _MealTypeChip extends StatelessWidget {
                 : const Duration(milliseconds: 220),
             padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.burgundy : AppColors.white,
+              color: isSelected ? colors.primary : colors.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: isSelected ? AppColors.burgundy : AppColors.divider,
+                color: isSelected ? colors.primary : colors.divider,
                 width: 1.4,
               ),
-              boxShadow: isSelected ? AppColors.softShadow : null,
+              boxShadow: isSelected ? colors.softShadow : null,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -376,7 +387,7 @@ class _MealTypeChip extends StatelessWidget {
                 Icon(
                   icon,
                   size: 20,
-                  color: isSelected ? AppColors.gold : AppColors.burgundy,
+                  color: isSelected ? colors.accent : colors.primary,
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -384,7 +395,7 @@ class _MealTypeChip extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
-                    color: isSelected ? AppColors.white : AppColors.burgundy,
+                    color: isSelected ? colors.onPrimary : colors.primary,
                   ),
                 ),
               ],

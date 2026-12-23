@@ -5,36 +5,46 @@ import '../../providers/achievement_provider.dart';
 import '../../providers/app_provider.dart';
 import '../../providers/favorite_provider.dart';
 import '../../providers/meal_plan_provider.dart';
+import '../../providers/quest_provider.dart';
 import '../../providers/takjil_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_theme.dart';
 import '../../utils/level_helper.dart';
 import '../../widgets/achievement_card.dart';
 import '../../widgets/animations.dart';
 import '../../widgets/app_components.dart';
+import '../../widgets/ramadan_visuals.dart';
 import '../favorites/favorites_screen.dart';
 import '../hunting/achievements_screen.dart';
+import '../hunting/quest_screen.dart';
 import '../planner/meal_plan_screen.dart';
+import 'theme_settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Scaffold(
-      backgroundColor: AppColors.cream,
+      backgroundColor: colors.background,
       body: SafeArea(
-        child: Consumer4<AppProvider, TakjilProvider, MealPlanProvider,
-            FavoriteProvider>(
+        child: Consumer6<AppProvider, TakjilProvider, MealPlanProvider,
+            FavoriteProvider, QuestProvider, ThemeProvider>(
           builder: (
             context,
             appProvider,
             takjilProvider,
             mealPlanProvider,
             favoriteProvider,
+            questProvider,
+            themeProvider,
             child,
           ) {
-            final points = takjilProvider.totalPoints;
+            final points =
+                takjilProvider.totalPoints + questProvider.totalQuestPoints;
             final triedCount = takjilProvider.triedCount;
             final level = LevelHelper.getLevel(points);
             final levelIndex = LevelHelper.getLevelIndex(points);
@@ -49,7 +59,7 @@ class ProfileScreen extends StatelessWidget {
                 .length;
 
             return RefreshIndicator(
-              color: AppColors.burgundy,
+              color: colors.primary,
               onRefresh: () async {
                 final achievementProvider = context.read<AchievementProvider>();
                 await Future.wait([
@@ -57,6 +67,7 @@ class ProfileScreen extends StatelessWidget {
                   takjilProvider.loadTakjils(),
                   mealPlanProvider.loadMealPlans(),
                   favoriteProvider.loadFavorites(),
+                  questProvider.syncQuestProgress(),
                   achievementProvider.loadAchievements(),
                 ]);
               },
@@ -64,26 +75,38 @@ class ProfileScreen extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
                 children: [
-                  const Text('Profile', style: AppTypography.pageTitle),
+                  Text(
+                    'Profile',
+                    style:
+                        AppTypography.pageTitle.copyWith(color: colors.primary),
+                  ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Ringkasan perjalanan dan pencapaian Ramadan-mu.',
-                    style: AppTypography.bodyMuted,
+                  Text(
+                    'Ringkasan perjalanan, tema, dan pencapaian Ramadan-mu.',
+                    style: AppTypography.bodyMuted.copyWith(
+                      color: colors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 18),
                   StaggeredReveal(
                     index: 0,
-                    child: _buildProfileHeader(level, levelIndex),
+                    child: _buildProfileHeader(context, level, levelIndex),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   StaggeredReveal(
                     index: 1,
                     child: _buildLevelCard(
+                      context,
                       points: points,
                       level: level,
                       nextTarget: nextTarget,
                       progress: progress,
                     ),
+                  ),
+                  const SizedBox(height: 16),
+                  StaggeredReveal(
+                    index: 2,
+                    child: _buildThemeCard(context, themeProvider),
                   ),
                   const SizedBox(height: 24),
                   const SectionHeading(
@@ -92,24 +115,26 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   StaggeredReveal(
-                    index: 2,
+                    index: 3,
                     child: Row(
                       children: [
                         Expanded(
                           child: _buildStatCard(
+                            context,
                             icon: Icons.stars_rounded,
                             title: 'Total Poin XP',
                             value: '$points',
-                            accent: AppColors.gold,
+                            accent: colors.accent,
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: _buildStatCard(
+                            context,
                             icon: Icons.ramen_dining_rounded,
                             title: 'Takjil Dicoba',
                             value: '$triedCount',
-                            accent: AppColors.olive,
+                            accent: colors.success,
                           ),
                         ),
                       ],
@@ -117,24 +142,26 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   StaggeredReveal(
-                    index: 3,
+                    index: 4,
                     child: Row(
                       children: [
                         Expanded(
                           child: _buildStatCard(
+                            context,
                             icon: Icons.wb_twilight_rounded,
                             title: 'Jadwal Sahur',
                             value: '$sahurCount',
-                            accent: AppColors.burgundy,
+                            accent: colors.primary,
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: _buildStatCard(
+                            context,
                             icon: Icons.wb_sunny_rounded,
                             title: 'Jadwal Iftar',
                             value: '$iftarCount',
-                            accent: AppColors.gold,
+                            accent: colors.accent,
                           ),
                         ),
                       ],
@@ -142,11 +169,13 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 18),
                   StaggeredReveal(
-                    index: 4,
+                    index: 5,
                     child: _buildShortcutTiles(
                       context,
                       favoriteCount: favoriteProvider.totalFavorites,
                       totalPlans: sahurCount + iftarCount,
+                      completedQuests: questProvider.completedQuests.length,
+                      totalQuests: questProvider.quests.length,
                     ),
                   ),
                   const SizedBox(height: 26),
@@ -201,7 +230,7 @@ class ProfileScreen extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: 24),
-                  _buildFooter(),
+                  _buildFooter(context),
                 ],
               ),
             );
@@ -211,15 +240,21 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProfileHeader(String level, int levelIndex) {
+  Widget _buildProfileHeader(
+    BuildContext context,
+    String level,
+    int levelIndex,
+  ) {
+    final colors = context.appColors;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.divider),
-        boxShadow: AppColors.cardShadow,
+        border: Border.all(color: colors.divider),
+        boxShadow: colors.cardShadow,
       ),
       child: Row(
         children: [
@@ -227,14 +262,14 @@ class ProfileScreen extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              gradient: AppColors.heroGradient,
+              gradient: colors.heroGradient,
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.gold, width: 2.5),
+              border: Border.all(color: colors.accent, width: 2.5),
             ),
             child: const Icon(
               Icons.person_rounded,
               size: 38,
-              color: AppColors.cream,
+              color: AppColors.white,
             ),
           ),
           const SizedBox(width: 16),
@@ -242,18 +277,20 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Ramadan Food Explorer',
                   style: TextStyle(
-                    color: AppColors.burgundy,
+                    color: colors.primary,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Menjelajahi Rasa, Menikmati Ramadan',
-                  style: AppTypography.bodyMuted,
+                  style: AppTypography.bodyMuted.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Container(
@@ -262,24 +299,24 @@ class ProfileScreen extends StatelessWidget {
                     vertical: 4.5,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.gold.withValues(alpha: 0.2),
+                    color: colors.accent.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.workspace_premium_rounded,
                         size: 14,
-                        color: AppColors.burgundy,
+                        color: colors.primary,
                       ),
                       const SizedBox(width: 5),
                       Text(
                         'Level $levelIndex • $level',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.burgundy,
+                          color: colors.primary,
                         ),
                       ),
                     ],
@@ -293,74 +330,90 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLevelCard({
+  Widget _buildLevelCard(
+    BuildContext context, {
     required int points,
     required String level,
     required int nextTarget,
     required double progress,
   }) {
+    final colors = context.appColors;
+
     return Container(
-      padding: const EdgeInsets.all(20),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: AppColors.heroGradient,
+        gradient: colors.heroGradient,
         borderRadius: BorderRadius.circular(22),
-        boxShadow: AppColors.cardShadow,
+        boxShadow: colors.cardShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.auto_awesome_rounded,
-                color: AppColors.gold,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              const Text(
-                'Progres Level',
-                style: TextStyle(
-                  color: AppColors.white,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Spacer(),
-              AnimatedCounter(
-                value: points,
-                suffix: ' XP',
-                style: const TextStyle(
-                  color: AppColors.gold,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            level,
-            style: const TextStyle(
-              color: AppColors.gold,
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
+          const Positioned.fill(
+            child: RamadanBannerBackdrop(
+              scene: RamadanScene.achievement,
+              opacity: 0.2,
             ),
           ),
-          const SizedBox(height: 12),
-          AnimatedProgressBar(
-            value: progress,
-            height: 9,
-            backgroundColor: Colors.white24,
-            valueColor: AppColors.gold,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            points >= 500
-                ? 'Selamat! Kamu sudah mencapai level tertinggi.'
-                : '$points dari $nextTarget poin menuju level berikutnya',
-            style: TextStyle(
-              color: AppColors.cream.withValues(alpha: 0.85),
-              fontSize: 12,
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.auto_awesome_rounded,
+                      color: colors.accent,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Progres Level',
+                      style: TextStyle(
+                        color: AppColors.white,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const Spacer(),
+                    AnimatedCounter(
+                      value: points,
+                      suffix: ' XP',
+                      style: TextStyle(
+                        color: colors.accent,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  level,
+                  style: TextStyle(
+                    color: colors.accent,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AnimatedProgressBar(
+                  value: progress,
+                  height: 9,
+                  backgroundColor: Colors.white24,
+                  valueColor: colors.accent,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  points >= 500
+                      ? 'Selamat! Kamu sudah mencapai level tertinggi.'
+                      : '$points dari $nextTarget poin menuju level berikutnya',
+                  style: TextStyle(
+                    color: AppColors.white.withValues(alpha: 0.85),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -368,19 +421,95 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatCard({
+  Widget _buildThemeCard(BuildContext context, ThemeProvider themeProvider) {
+    final colors = context.appColors;
+    final activeTheme = themeProvider.themeType;
+
+    return PressScale(
+      child: Material(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ThemeSettingsScreen()),
+            );
+          },
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: colors.divider),
+              boxShadow: colors.softShadow,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    gradient: colors.heroGradient,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    Icons.palette_rounded,
+                    color: colors.accent,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Tema Aplikasi • ${activeTheme.displayName}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14.5,
+                          color: colors.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Original, Maghrib, atau Senja • Ketuk untuk ganti',
+                        style: AppTypography.caption.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.primary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatCard(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required String value,
     required Color accent,
   }) {
+    final colors = context.appColors;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.divider),
-        boxShadow: AppColors.softShadow,
+        border: Border.all(color: colors.divider),
+        boxShadow: colors.softShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,13 +521,13 @@ class ProfileScreen extends StatelessWidget {
               color: accent.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: AppColors.burgundy, size: 22),
+            child: Icon(icon, color: colors.primary, size: 22),
           ),
           const SizedBox(height: 12),
           Text(
             value,
-            style: const TextStyle(
-              color: AppColors.burgundy,
+            style: TextStyle(
+              color: colors.primary,
               fontSize: 24,
               fontWeight: FontWeight.w800,
             ),
@@ -406,7 +535,7 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             title,
-            style: AppTypography.caption,
+            style: AppTypography.caption.copyWith(color: colors.textSecondary),
           ),
         ],
       ),
@@ -417,13 +546,17 @@ class ProfileScreen extends StatelessWidget {
     BuildContext context, {
     required int favoriteCount,
     required int totalPlans,
+    required int completedQuests,
+    required int totalQuests,
   }) {
+    final colors = context.appColors;
+
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: colors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.divider),
-        boxShadow: AppColors.softShadow,
+        border: Border.all(color: colors.divider),
+        boxShadow: colors.softShadow,
       ),
       child: Column(
         children: [
@@ -434,12 +567,47 @@ class ProfileScreen extends StatelessWidget {
             leading: Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: AppColors.softPink.withValues(alpha: 0.5),
+                color: colors.accent.withValues(alpha: 0.22),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(
+              child: Icon(
+                Icons.bolt_rounded,
+                color: colors.primary,
+                size: 20,
+              ),
+            ),
+            title: const Text(
+              'Quest & Tantangan Ramadan',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5),
+            ),
+            subtitle: Text(
+              '$completedQuests dari $totalQuests misi selesai',
+              style: AppTypography.caption.copyWith(
+                color: colors.textSecondary,
+              ),
+            ),
+            trailing: Icon(
+              Icons.chevron_right_rounded,
+              color: colors.primary,
+            ),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const QuestScreen()),
+              );
+            },
+          ),
+          Divider(height: 1, indent: 16, endIndent: 16, color: colors.divider),
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: colors.softAccent.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
                 Icons.favorite_rounded,
-                color: AppColors.burgundy,
+                color: colors.primary,
                 size: 20,
               ),
             ),
@@ -449,11 +617,13 @@ class ProfileScreen extends StatelessWidget {
             ),
             subtitle: Text(
               '$favoriteCount menu tersimpan',
-              style: AppTypography.caption,
+              style: AppTypography.caption.copyWith(
+                color: colors.textSecondary,
+              ),
             ),
-            trailing: const Icon(
+            trailing: Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.burgundy,
+              color: colors.primary,
             ),
             onTap: () {
               Navigator.push(
@@ -462,7 +632,7 @@ class ProfileScreen extends StatelessWidget {
               );
             },
           ),
-          const Divider(height: 1, indent: 16, endIndent: 16),
+          Divider(height: 1, indent: 16, endIndent: 16, color: colors.divider),
           ListTile(
             shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
@@ -470,12 +640,12 @@ class ProfileScreen extends StatelessWidget {
             leading: Container(
               padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: AppColors.gold.withValues(alpha: 0.22),
+                color: colors.success.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.calendar_month_rounded,
-                color: AppColors.burgundy,
+                color: colors.primary,
                 size: 20,
               ),
             ),
@@ -485,11 +655,13 @@ class ProfileScreen extends StatelessWidget {
             ),
             subtitle: Text(
               '$totalPlans jadwal makan tercatat',
-              style: AppTypography.caption,
+              style: AppTypography.caption.copyWith(
+                color: colors.textSecondary,
+              ),
             ),
-            trailing: const Icon(
+            trailing: Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.burgundy,
+              color: colors.primary,
             ),
             onTap: () {
               Navigator.push(
@@ -503,30 +675,32 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFooter() {
-    return const Column(
+  Widget _buildFooter(BuildContext context) {
+    final colors = context.appColors;
+
+    return Column(
       children: [
-        Divider(color: AppColors.divider),
-        SizedBox(height: 12),
+        Divider(color: colors.divider),
+        const SizedBox(height: 12),
         Icon(
           Icons.nightlight_round,
-          color: AppColors.gold,
+          color: colors.accent,
           size: 26,
         ),
-        SizedBox(height: 6),
+        const SizedBox(height: 6),
         Text(
           'IFTHAR',
           style: TextStyle(
-            color: AppColors.burgundy,
+            color: colors.primary,
             fontSize: 16,
             fontWeight: FontWeight.w800,
             letterSpacing: 3,
           ),
         ),
-        SizedBox(height: 4),
+        const SizedBox(height: 4),
         Text(
           'A Taste of Ramadan • Version 1.0.0',
-          style: AppTypography.caption,
+          style: AppTypography.caption.copyWith(color: colors.textSecondary),
         ),
       ],
     );
