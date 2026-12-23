@@ -13,7 +13,7 @@ import 'providers/meal_plan_provider.dart';
 import 'providers/quest_provider.dart';
 import 'providers/takjil_provider.dart';
 import 'providers/theme_provider.dart';
-import 'screens/main_screen.dart';
+import 'screens/splash/splash_screen.dart';
 import 'utils/app_colors.dart';
 
 Future<void> main() async {
@@ -71,7 +71,7 @@ class IftharApp extends StatelessWidget {
           theme: themeProvider.currentTheme,
           themeAnimationDuration: const Duration(milliseconds: 350),
           themeAnimationCurve: Curves.easeOutCubic,
-          home: const MainScreen(),
+          home: const SplashScreen(),
         );
       },
     );

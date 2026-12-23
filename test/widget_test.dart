@@ -12,6 +12,7 @@ import 'package:ifthar/providers/meal_plan_provider.dart';
 import 'package:ifthar/providers/quest_provider.dart';
 import 'package:ifthar/providers/takjil_provider.dart';
 import 'package:ifthar/providers/theme_provider.dart';
+import 'package:ifthar/screens/splash/splash_screen.dart';
 import 'package:ifthar/services/seed_data.dart';
 import 'package:ifthar/utils/app_colors.dart';
 import 'package:ifthar/utils/level_helper.dart';
@@ -22,7 +23,8 @@ void main() {
     await initializeDateFormatting('id_ID', null);
   });
 
-  testWidgets('IFTHAR main screen tampil dan navigasi antar tab berjalan',
+  testWidgets(
+      'SplashScreen tampil saat awal dibuka lalu transisi ke MainScreen dan navigasi berjalan',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       MultiProvider(
@@ -40,8 +42,17 @@ void main() {
       ),
     );
 
-    await tester.pump(const Duration(milliseconds: 500));
+    // Tahap awal: SplashScreen tampil dengan branding IFTHAR
+    await tester.pump(const Duration(milliseconds: 2400));
+    expect(find.byType(SplashScreen), findsOneWidget);
+    expect(find.text('IFTHAR'), findsOneWidget);
+    expect(find.text('Make Your Ramadan More Meaningful'), findsOneWidget);
 
+    // Selesaikan durasi splash (3100ms total) + fade transition (520ms)
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(find.byType(SplashScreen), findsNothing);
     expect(find.byType(IftharApp), findsOneWidget);
     expect(find.byType(MaterialApp), findsOneWidget);
     final navbar = find.byType(IftharBottomNavbar);
