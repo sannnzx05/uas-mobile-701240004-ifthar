@@ -160,9 +160,11 @@ Nama file: `IFTHAR_701240004_v1.0.0.apk`
 
 ## Video Demo Aplikasi
 
-Video demo menampilkan penjelasan dan demonstrasi fitur-fitur utama aplikasi IFTHAR.
+Video demo aplikasi IFTHAR berisi penjelasan mengenai konsep aplikasi, demonstrasi fitur utama, penjelasan struktur dan kode program, serta pengujian aplikasi.
 
-Link video: **[Akan ditambahkan setelah video demo selesai diunggah]**
+Video dapat diakses melalui Google Drive pada tautan berikut:
+
+[**Tonton Video Demo IFTHAR – Google Drive**](https://drive.google.com/drive/folders/17XhtsRgf-_2Zet5PQtjMQQn_7fagvPro?usp=sharing)
 
 ## Repository GitHub
 
