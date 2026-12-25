@@ -1,106 +1,21 @@
-# IFTHAR 🌙
+# IFTHAR – Ramadan Food Explorer
 
-**Aplikasi Ramadan untuk Perencanaan Menu Sahur, Berbuka Puasa, dan Takjil Hunting**
+**IFTHAR** merupakan aplikasi mobile berbasis Flutter yang dirancang untuk membantu pengguna menemukan inspirasi menu sahur dan berbuka puasa selama bulan Ramadan. Aplikasi ini juga menghadirkan fitur *Takjil Hunting* dengan konsep gamifikasi agar pengalaman menjelajahi berbagai makanan khas Ramadan menjadi lebih menarik dan menyenangkan.
 
-## 📖 Tentang Aplikasi
+## Tentang Aplikasi
 
-IFTHAR merupakan aplikasi mobile berbasis Flutter yang dirancang untuk membantu pengguna menjalani aktivitas Ramadan dengan lebih terorganisir dan menyenangkan.
+Selama bulan Ramadan, pengguna sering membutuhkan inspirasi menu makanan untuk sahur dan berbuka puasa. IFTHAR hadir sebagai solusi dengan menyediakan rekomendasi makanan, resep, tutorial memasak, serta fitur pencatatan makanan takjil yang sudah dicoba.
 
-Aplikasi ini menyediakan inspirasi menu sahur dan berbuka puasa, perencanaan menu harian, serta fitur Takjil Hunting dengan konsep gamifikasi. Pengguna dapat mencoba berbagai takjil, menyelesaikan quest, dan mengumpulkan pencapaian selama Ramadan.
+Aplikasi ini menggabungkan konsep **Ramadan Food Explorer** dan **Gamifikasi** untuk memberikan pengalaman penggunaan yang interaktif.
 
-IFTHAR dikembangkan sebagai proyek Ujian Akhir Semester (UAS) mata kuliah Pemrograman Mobile.
+### Tujuan Aplikasi
 
-## 🎯 Tujuan Aplikasi
+- Memberikan rekomendasi menu sahur dan berbuka puasa.
+- Menyediakan informasi bahan dan cara membuat makanan.
+- Membantu pengguna mencatat takjil yang sudah dicoba.
+- Memberikan pengalaman Ramadan yang lebih menarik melalui sistem poin, level, dan pencapaian.
 
-- Membantu pengguna menemukan inspirasi menu sahur dan berbuka puasa.
-- Mempermudah perencanaan menu selama Ramadan.
-- Menghadirkan pengalaman mencoba berbagai takjil melalui gamifikasi.
-- Meningkatkan motivasi pengguna melalui quest, poin, dan achievement.
-- Menyediakan pengalaman aplikasi Ramadan dengan tampilan yang menarik dan interaktif.
-
-## ✨ Fitur Aplikasi
-
-- **Home:** Halaman utama untuk mengakses berbagai fitur aplikasi.
-- **Menu Sahur:** Kumpulan inspirasi makanan untuk sahur.
-- **Menu Iftar:** Rekomendasi makanan dan minuman untuk berbuka puasa.
-- **Takjil Hunting:** Checklist takjil yang dapat dicoba dan dikumpulkan progresnya.
-- **Quest:** Tantangan Ramadan yang dapat diselesaikan pengguna.
-- **Achievement:** Pencapaian berdasarkan aktivitas dan progres pengguna.
-- **Meal Planner:** Perencanaan menu sahur dan berbuka.
-- **Favorites:** Menyimpan menu makanan favorit.
-- **Food Detail:** Informasi detail dan tutorial pembuatan makanan.
-- **Theme Settings:** Pengaturan tema tampilan aplikasi.
-- **Profile:** Halaman profil pengguna.
-
-*Catatan: Fitur dan implementasinya masih dalam tahap pengembangan dan akan terus disempurnakan.*
-
-## 🛠️ Teknologi yang Digunakan
-
-- Flutter
-- Dart
-- Provider untuk state management
-- SQLite / sqflite untuk penyimpanan data lokal
-
-## 📂 Struktur Project
-
-```text
-ifthar/
-├── android/
-├── assets/
-│   └── images/
-├── ios/
-├── lib/
-│   ├── database/
-│   ├── models/
-│   ├── providers/
-│   ├── screens/
-│   ├── services/
-│   ├── utils/
-│   └── widgets/
-├── test/
-├── web/
-├── pubspec.yaml
-└── README.md
-```
-
-## 🚀 Cara Menjalankan Aplikasi
-
-1. Pastikan Flutter dan Dart sudah terpasang.
-2. Clone repository:
-
-```bash
-git clone https://github.com/sannnzx05/uas-mobile-701240004-ifthar.git
-```
-
-3. Masuk ke folder project:
-
-```bash
-cd uas-mobile-701240004-ifthar
-```
-
-4. Install dependencies:
-
-```bash
-flutter pub get
-```
-
-5. Jalankan aplikasi:
-
-```bash
-flutter run
-```
-
-## 📸 Screenshots
-
-Dokumentasi tampilan aplikasi akan ditambahkan secara bertahap setelah pengambilan screenshot dari aplikasi.
-
-Folder dokumentasi:
-
-```text
-screenshots/
-```
-
-## 👨‍💻 Identitas Pengembang
+## Identitas Pengembang
 
 | Keterangan | Informasi |
 |---|---|
@@ -110,19 +25,165 @@ screenshots/
 | Program Studi | Sistem Informasi |
 | Nama Aplikasi | IFTHAR |
 
-## 📌 Status Pengembangan
+## Fitur Aplikasi
 
-IFTHAR masih dalam tahap pengembangan. Fitur, tampilan antarmuka, dokumentasi, dan pengujian akan terus diperbarui hingga versi akhir aplikasi.
+1. **Beranda** – Menampilkan informasi dan navigasi utama aplikasi.
+2. **Menu Sahur** – Menyediakan berbagai rekomendasi makanan sahur.
+3. **Menu Iftar** – Menyediakan inspirasi makanan untuk berbuka puasa.
+4. **Detail Makanan** – Menampilkan deskripsi, bahan, resep, dan tutorial pembuatan makanan.
+5. **Takjil Hunting** – Memungkinkan pengguna mencatat takjil yang sudah dicoba.
+6. **Gamifikasi** – Menghadirkan sistem poin, level, quest, dan achievement.
+7. **Meal Planner** – Membantu pengguna mengatur jadwal menu makanan.
+8. **Favorites** – Menyimpan makanan favorit pengguna.
+9. **Dynamic Theme** – Menyediakan pilihan tema Original dan Maghrib/Senja.
+10. **Splash Screen Animation** – Menghadirkan animasi pembuka saat aplikasi dijalankan.
+11. **Profil Pengguna** – Menampilkan informasi dan progres aktivitas pengguna.
 
-## 📦 APK dan Video Demo
+## Tampilan Aplikasi
 
-- APK: Coming Soon
-- Video Demo: Coming Soon
+Berikut beberapa dokumentasi tampilan utama aplikasi IFTHAR.
 
-## 🔗 Repository
+### 1. Beranda
+![Home IFTHAR](screenshots/home.jpeg)
 
-[GitHub - IFTHAR](https://github.com/sannnzx05/uas-mobile-701240004-ifthar)
+### 2. Menu Sahur
+![Menu Sahur IFTHAR](screenshots/sahur.jpeg)
+
+### 3. Menu Iftar
+![Menu Iftar IFTHAR](screenshots/ifthar.jpeg)
+
+### 4. Takjil Hunting
+![Takjil Hunting IFTHAR](screenshots/hunting.jpeg)
+
+### 5. Profil Pengguna
+![Profil IFTHAR](screenshots/profile.jpeg)
+
+## Teknologi yang Digunakan
+
+Aplikasi IFTHAR dikembangkan menggunakan teknologi berikut:
+
+| Teknologi / Package | Kegunaan |
+|---|---|
+| Flutter 3.47.5 | Framework pengembangan aplikasi |
+| Dart 3.x | Bahasa pemrograman |
+| Material Design 3 | Sistem desain antarmuka |
+| Provider | State management |
+| SQLite / sqflite | Penyimpanan data lokal |
+| sqflite_common_ffi_web | Dukungan database SQLite pada web |
+| intl | Format tanggal dan waktu |
+| table_calendar | Komponen kalender untuk pengaturan jadwal |
+
+**Backend:** Aplikasi menggunakan penyimpanan database lokal SQLite dan tidak menggunakan backend server eksternal.
+
+## Struktur Folder Project
+
+```text
+lib/
+├── database/
+├── models/
+├── providers/
+├── screens/
+├── services/
+├── theme/
+├── utils/
+├── widgets/
+└── main.dart
+
+assets/
+└── images/
+
+screenshots/
+├── home.jpeg
+├── sahur.jpeg
+├── ifthar.jpeg
+├── hunting.jpeg
+└── profile.jpeg
+
+test/
+android/
+ios/
+web/
+linux/
+macos/
+windows/
+
+pubspec.yaml
+pubspec.lock
+README.md
+```
+
+## Cara Menjalankan Aplikasi
+
+Pastikan Flutter dan Dart sudah terpasang pada perangkat.
+
+1. Clone repository:
+
+```bash
+git clone https://github.com/sannnzx05/uas-mobile-701240004-ifthar.git
+```
+
+2. Masuk ke folder project:
+
+```bash
+cd uas-mobile-701240004-ifthar
+```
+
+3. Install dependency:
+
+```bash
+flutter pub get
+```
+
+4. Jalankan aplikasi:
+
+```bash
+flutter run
+```
+
+Untuk menjalankan melalui browser Chrome:
+
+```bash
+flutter run -d chrome
+```
+
+## Download Aplikasi
+
+**APK Release IFTHAR – v1.0.0**
+
+Link download: **[Akan ditambahkan setelah APK diunggah ke GitHub Releases]**
+
+Nama file APK yang direncanakan:
+
+`IFTHAR_701240004_v1.0.0.apk`
+
+## Video Demo Aplikasi
+
+Video demo menampilkan penjelasan dan demonstrasi fitur-fitur utama aplikasi IFTHAR.
+
+Link video: **[Akan ditambahkan setelah video demo selesai diunggah]**
+
+## Repository GitHub
+
+Source code aplikasi IFTHAR dapat diakses melalui repository berikut:
+
+https://github.com/sannnzx05/uas-mobile-701240004-ifthar
+
+## Referensi dan Sumber
+
+Teknologi dan package yang digunakan:
+
+- Flutter: https://flutter.dev/
+- Dart: https://dart.dev/
+- Provider: https://pub.dev/packages/provider
+- sqflite: https://pub.dev/packages/sqflite
+- sqflite_common_ffi_web: https://pub.dev/packages/sqflite_common_ffi_web
+- intl: https://pub.dev/packages/intl
+- table_calendar: https://pub.dev/packages/table_calendar
+
+**Sumber aset:** Cantumkan sumber asli gambar makanan, ilustrasi, ikon, dan aset visual lain yang digunakan dalam aplikasi pada bagian ini.
 
 ---
 
-**IFTHAR — Make Your Ramadan More Meaningful. 🌙**
+**Dikembangkan oleh Sanuri**  
+Program Studi Sistem Informasi  
+NIM 701240004
