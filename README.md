@@ -148,13 +148,15 @@ flutter run -d chrome
 
 ## Download Aplikasi
 
-**APK Release IFTHAR – v1.0.0**
+## Download Aplikasi
 
-Link download: **[Akan ditambahkan setelah APK diunggah ke GitHub Releases]**
+**IFTHAR – Ramadan Food Explorer v1.0.0**
 
-Nama file APK yang direncanakan:
+Aplikasi IFTHAR versi Android dapat diunduh melalui GitHub Releases.
 
-`IFTHAR_701240004_v1.0.0.apk`
+[Download IFTHAR v1.0.0](https://github.com/sannnzx05/uas-mobile-701240004-ifthar/releases/tag/v1.0.0)
+
+Nama file: `IFTHAR_701240004_v1.0.0.apk`
 
 ## Video Demo Aplikasi
 
